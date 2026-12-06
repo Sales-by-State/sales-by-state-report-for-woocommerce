@@ -231,3 +231,57 @@
 	background: #3858e9;
 	transition: width .3s ease;
 }
+
+/* Pro suggestions: same card as the other notices, nothing louder. */
+.sbsr-pro--card {
+	margin-top: 20px;
+}
+
+.sbsr-pro__list {
+	margin: 4px 0 12px;
+	padding: 0;
+	list-style: none;
+}
+
+.sbsr-pro__item {
+	display: flex;
+	align-items: flex-start;
+	gap: 10px;
+	margin: 0 0 8px;
+	color: #50575e;
+}
+
+.sbsr-pro__badge {
+	display: inline-flex;
+	align-items: center;
+	gap: 2px;
+	flex: none;
+	padding: 1px 6px 1px 3px;
+	border: 1px solid #c3c4c7;
+	border-radius: 3px;
+	font-size: 11px;
+	font-weight: 600;
+	line-height: 18px;
+	color: #50575e;
+}
+
+.sbsr-pro__badge .dashicons {
+	width: 14px;
+	height: 14px;
+	font-size: 14px;
+}
+
+.sbsr-pro__text strong {
+	color: #1e1e1e;
+}
+
+.sbsr-pro__actions {
+	display: flex;
+	align-items: center;
+	gap: 16px;
+}
+
+.sbsr-pro__hide.components-button.is-link {
+	color: #50575e;
+	font-size: 13px;
+}

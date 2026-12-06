@@ -244,6 +244,7 @@ class Page {
 			// and wc-components load either way, so the browser cannot tell the
 			// two apart on its own.
 			'mode'            => self::analytics_available() ? 'analytics' : 'standalone',
+			'pro'             => Upsell::config(),
 		);
 	}
 }

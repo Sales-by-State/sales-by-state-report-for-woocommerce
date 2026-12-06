@@ -316,6 +316,137 @@
 		);
 	}
 
+	var PRO = settings.pro || {};
+	var PRO_HIDE = '/sbsr/v1/pro-suggestions';
+
+	/**
+	 * "Hide Pro suggestions" button, shared by both suggestions.
+	 *
+	 * @param {Object} props Component props.
+	 * @return {Object|null} Element.
+	 */
+	function HideProButton( props ) {
+		if ( ! PRO.canHide ) {
+			return null;
+		}
+
+		return el(
+			Button,
+			{
+				variant: 'link',
+				className: 'sbsr-pro__hide',
+				onClick: function () {
+					props.onHide();
+					wp.apiFetch( { path: PRO_HIDE, method: 'POST' } ).catch( function () {} );
+				}
+			},
+			__( 'Hide Pro suggestions', 'sales-by-state-report-for-woocommerce' )
+		);
+	}
+
+	/**
+	 * Sales tax hint, shown only when a US state gets close to the most common
+	 * threshold. The one moment where Pro is clearly useful, so the only place
+	 * that names a number.
+	 *
+	 * @param {Object} props Component props.
+	 * @return {Object|null} Element.
+	 */
+	function ThresholdHint( props ) {
+		var rule = PRO.threshold || {};
+
+		if ( 'US' !== props.country || 'USD' !== PRO.currency || ! rule.amount ) {
+			return null;
+		}
+
+		var top = props.rows
+			.filter( function ( row ) {
+				return Number( row.gross_revenue ) >= rule.amount * ( rule.warnAt || 0.8 );
+			} )
+			.sort( function ( a, b ) {
+				return Number( b.gross_revenue ) - Number( a.gross_revenue );
+			} )[ 0 ];
+
+		if ( ! top ) {
+			return null;
+		}
+
+		var crossed = Number( top.gross_revenue ) >= rule.amount;
+		var others = props.rows.filter( function ( row ) {
+			return row !== top && Number( row.gross_revenue ) >= rule.amount * ( rule.warnAt || 0.8 );
+		} ).length;
+
+		var title = ( crossed
+			? __( '%1$s passed %2$s in Gross Sales in %3$s.', 'sales-by-state-report-for-woocommerce' )
+			: __( '%1$s is at %2$s in Gross Sales in %3$s.', 'sales-by-state-report-for-woocommerce' )
+		)
+			.replace( '%1$s', top.state_name )
+			.replace( '%2$s', crossed ? '$' + Number( rule.amount ).toLocaleString( 'en-US' ) : top.gross_revenue_formatted )
+			.replace( '%3$s', props.year );
+
+		if ( others > 0 ) {
+			title += ' ' + ( 1 === others
+				? __( '1 more state is close too.', 'sales-by-state-report-for-woocommerce' )
+				: __( '%d more states are close too.', 'sales-by-state-report-for-woocommerce' ).replace( '%d', others ) );
+		}
+
+		return el(
+			'div',
+			{ className: 'sbsr-notice sbsr-pro sbsr-pro--threshold' },
+			el( 'p', { className: 'sbsr-notice__title' }, title ),
+			el(
+				'p',
+				null,
+				__( 'Many US states ask you to register for sales tax from $100,000 in sales, and each state counts it differently. Sales by State Pro knows every state\'s rule and emails you at 80% and 100%.', 'sales-by-state-report-for-woocommerce' )
+			),
+			el(
+				'p',
+				{ className: 'sbsr-pro__actions' },
+				el( 'a', { href: rule.url, target: '_blank', rel: 'noopener' }, __( 'See how Pro alerts work', 'sales-by-state-report-for-woocommerce' ) ),
+				el( HideProButton, { onHide: props.onHide } )
+			)
+		);
+	}
+
+	/**
+	 * What Pro adds, as locked rows under the table.
+	 *
+	 * @param {Object} props Component props.
+	 * @return {Object|null} Element.
+	 */
+	function ProCard( props ) {
+		var card = PRO.card || {};
+		var features = card.features || [];
+
+		if ( ! features.length ) {
+			return null;
+		}
+
+		return el(
+			'div',
+			{ className: 'sbsr-notice sbsr-pro sbsr-pro--card' },
+			el( 'p', { className: 'sbsr-notice__title' }, __( 'More in Sales by State Pro', 'sales-by-state-report-for-woocommerce' ) ),
+			el(
+				'ul',
+				{ className: 'sbsr-pro__list' },
+				features.map( function ( f, i ) {
+					return el(
+						'li',
+						{ key: i, className: 'sbsr-pro__item' },
+						el( 'span', { className: 'sbsr-pro__badge', 'aria-hidden': 'true' }, el( 'span', { className: 'dashicons dashicons-lock' } ), 'PRO' ),
+						el( 'span', { className: 'sbsr-pro__text' }, el( 'strong', null, f.title ), ' ', f.text )
+					);
+				} )
+			),
+			el(
+				'p',
+				{ className: 'sbsr-pro__actions' },
+				el( 'a', { href: card.url, target: '_blank', rel: 'noopener' }, __( 'See everything Pro does', 'sales-by-state-report-for-woocommerce' ) ),
+				el( HideProButton, { onHide: props.onHide } )
+			)
+		);
+	}
+
 	/**
 	 * The report.
 	 *
@@ -349,6 +480,14 @@
 
 		// Guards against restarting an import that has already stalled.
 		var started = useRef( false );
+
+		var proState = useState( !! PRO.show );
+		var showPro = proState[ 0 ];
+		var setShowPro = proState[ 1 ];
+
+		function hidePro() {
+			setShowPro( false );
+		}
 
 		var country = query.sbsCountry || settings.defaultCountry || 'US';
 		var year = query.sbsYear || settings.defaultYear;
@@ -587,6 +726,12 @@
 			);
 		}
 
+		if ( showPro && ! data.loading && ! data.error ) {
+			children.push(
+				el( ThresholdHint, { key: 'pro-threshold', rows: data.rows, country: country, year: year, onHide: hidePro } )
+			);
+		}
+
 		if ( summary ) {
 			children.push( el( 'div', { key: 'summary' }, summary ) );
 		}
@@ -605,6 +750,10 @@
 				showMenu: false
 			} )
 		);
+
+		if ( showPro ) {
+			children.push( el( ProCard, { key: 'pro-card', onHide: hidePro } ) );
+		}
 
 		return el( 'div', { className: 'woocommerce-analytics__report sbsr-report' }, children );
 	}

@@ -47,6 +47,7 @@ class Plugin {
 		( new Api\Controller() )->register();
 		( new Admin\Page() )->register();
 		( new Admin\Tools() )->register();
+		( new Admin\Upsell() )->register();
 		( new Abilities() )->register();
 	}
 }

@@ -13,6 +13,7 @@ $sbsr_options = array(
 	'sbsr_db_version',
 	'sbsr_backfill_cursor',
 	'sbsr_year_start',
+	'sbsr_hide_pro_suggestions',
 );
 
 foreach ( $sbsr_options as $sbsr_option ) {
