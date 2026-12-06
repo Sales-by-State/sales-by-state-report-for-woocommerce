@@ -5,7 +5,7 @@ Tags: sales-report, sales-by-state, woocommerce, analytics, sales-tax
 Requires at least: 6.9
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.0.6
+Stable tag: 1.1.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -29,12 +29,25 @@ Documentation: [salesbystate.com](https://salesbystate.com/)
 * A summary of both figures across all states
 * Sortable columns and paginated results
 * States with no sales, shown as zero rather than hidden
+* A heads-up when a US state gets close to $100,000 in yearly sales, a common sales tax threshold. You can hide it with one click.
 
 = Filters =
 
-* **Country** — any country WooCommerce defines states or provinces for. Defaults to the store's base country.
-* **Year** — a rolling list that starts ten years back and gains a year each January without dropping one. Defaults to the current year.
-* **Order status** — a checkbox list of WooCommerce order statuses. Defaults to Completed.
+* **Country**: any country WooCommerce defines states or provinces for. Defaults to the store's base country.
+* **Year**: a rolling list that starts ten years back and gains a year each January without dropping one. Defaults to the current year.
+* **Order status**: a checkbox list of WooCommerce order statuses. Defaults to Completed.
+
+= Sales by State Pro =
+
+[Sales by State Pro](https://salesbystate.com/product/sales-by-state-report-pro-for-woocommerce/?utm_source=sbsr-free&utm_medium=wporg&utm_campaign=pro&utm_content=readme) adds what sales tax work needs next:
+
+* Sales tax threshold alerts with each US state's real rule (amount, order count and time window), and an email at 80% and 100%
+* Any date range, plus quarters, months and IRS periods for every state
+* Choose whether the shipping or the billing address decides the state
+
+https://www.youtube.com/watch?v=FkQrilgz7ZE
+
+Pro includes everything in this plugin and switches it off when activated. Your data stays in place.
 
 = How the figures are calculated =
 
@@ -58,7 +71,7 @@ Deleting the plugin removes the table and its options.
 
 * High-Performance Order Storage (HPOS)
 * Cart and Checkout blocks
-* WooCommerce Analytics — used for the menu location when enabled, never for the figures
+* WooCommerce Analytics, used for the menu location when enabled, never for the figures
 
 == Installation ==
 
@@ -104,11 +117,25 @@ Yes, with the `sbsr_default_statuses` filter.
 
 Yes. The plugin declares HPOS compatibility and reads orders from whichever storage is active.
 
+= Can I hide the Pro suggestions? =
+
+Yes. Click "Hide Pro suggestions" on the report and they are gone for every user of the store. Developers can also use the `sbsr_show_pro_suggestions` filter. The suggestions only appear on the report screen, never as admin notices.
+
 = Where can I get support? =
 
 Use the [WordPress.org support forum](https://wordpress.org/support/plugin/sales-by-state-report-for-woocommerce/) for this plugin.
 
+== Screenshots ==
+
+1. Net and gross sales for every state, with your top states first.
+2. Choose which order statuses count.
+3. A heads-up when a US state gets close to a common sales tax threshold.
+
 == Changelog ==
+
+= 1.1.0 =
+* New: a heads-up on the report when a US state gets close to $100,000 in yearly Gross Sales, a common sales tax threshold.
+* New: a short "More in Sales by State Pro" box under the report. Both can be hidden with one click, and they never appear outside the report screen.
 
 = 1.0.6 =
 * Fixed: no more deprecation notice on WooCommerce 11.1 and later when the report checks whether WooCommerce Analytics is on.
@@ -135,6 +162,9 @@ Use the [WordPress.org support forum](https://wordpress.org/support/plugin/sales
 * Initial release.
 
 == Upgrade Notice ==
+
+= 1.1.0 =
+Adds a sales tax threshold heads-up to the report.
 
 = 1.0.5 =
 Requires WordPress 6.9 or later. No functional changes.
